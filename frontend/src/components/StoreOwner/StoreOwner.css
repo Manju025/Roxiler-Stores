@@ -1,0 +1,84 @@
+.store-owner-dashboard,
+.store-owner-ratings {
+    gap: 20px;
+}
+
+.store-owner-subtitle {
+    margin: 0;
+    max-width: 720px;
+}
+
+.store-owner-stats {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.store-owner-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 260px;
+    padding: 28px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #526935 0%, #678642 100%);
+    box-shadow: 0 10px 24px rgba(12, 15, 8, 0.14);
+}
+
+.store-owner-stat-card h3 {
+    margin: 0 0 8px;
+    color: #0c0f08;
+    font-size: 18px;
+    font-family: 'Arial', sans-serif;
+}
+
+.store-owner-stat-card p {
+    margin: 0;
+    color: #0c0f08;
+    font-size: 32px;
+    font-weight: 700;
+    font-family: 'Arial', sans-serif;
+}
+
+.store-owner-stat-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background-color: #3e4f2b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.store-owner-stat-icon .icon {
+    color: #9cc46a;
+    font-size: 28px;
+}
+
+.store-owner-rating-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.store-owner-rating-cell span {
+    font-weight: 700;
+}
+
+.store-owner-empty-state {
+    text-align: center;
+    padding: 28px;
+    font-weight: 600;
+}
+
+@media (max-width: 960px) {
+    .store-owner-filters {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .store-owner-stat-card {
+        width: 100%;
+    }
+}

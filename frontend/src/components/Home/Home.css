@@ -1,0 +1,361 @@
+.home-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background-color: #9cc46a;
+    overflow: hidden;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 40px;
+    font-family: 'Arial', sans-serif;
+    background-color: #0c0f08;
+    flex-shrink: 0;
+    min-height: 60px;
+}
+
+header h1 {
+    color: #9cc46a;
+    font-size: 24px;
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+}
+
+nav a {
+    color: #9cc46a;
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 16px;
+    font-family: 'Arial', sans-serif;
+    transition: font-size 0.3s ease-in-out;
+}
+
+nav a:hover {
+    text-decoration: underline;
+    font-size: 16.8px;
+}
+
+.profile-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    transition: transform 0.3s ease-in-out;
+    filter: brightness(0) saturate(100%) invert(74%) sepia(28%) saturate(370%) hue-rotate(73deg) brightness(106%) contrast(91%);
+}
+
+#basic-menu {
+    background-color: #0c0f0876;
+}
+
+main h2 {
+    color: #0c0f08;
+    font-size: 28px;
+    margin-bottom: 20px;
+    margin-top: 0;
+    font-family: 'Arial', sans-serif;
+    text-align: left;
+}
+
+.dashboard, .ratings, .users, .stores, .add-user, .add-store {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    border-radius: 8px;
+    width: 100%;
+    overflow-y: auto;
+}
+
+.search-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 50px;
+    margin-top: 20px;
+    background-color: #526935;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.search-container input {
+    padding: 10px;
+    font-size: 16px;
+    border: none;
+    border-radius: 4px 0 0 4px;
+    outline: none;
+    width: 300px;
+}
+
+.search-container button {
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    background-color: #0c0f08;
+    color: #9cc46a;
+    border-radius: 0 4px 4px 0;
+    cursor: pointer;
+    transition: background-color 0.3s ease-in-out;
+}
+
+.search-container button:hover {
+    background-color: #0c0f08b8;
+}
+
+.search-section {
+    width: 100%;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.search-section label {
+    font-size: 18px;
+    font-weight: 500;
+    color: #0c0f08;
+    font-family: 'Arial', sans-serif;
+    text-align: left;
+}
+
+.search-input {
+    display: flex;
+}
+
+select {
+    padding: 10px;
+    font-size: 16px;
+    border: none;
+    border-radius: 4px;
+    outline: none;
+    width: 200px;
+}
+
+select option {
+    background-color: #0c0f08;
+    color: #9cc46a;
+}
+
+main {
+    display: flex;
+    flex: 1;
+    width: 96%;
+    gap: 20px;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    width: 210px;
+    flex-shrink: 0;
+    background-color: #0c0f08;
+}
+
+.menu-button {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    font-size: 16px;
+    color: #9cc46a;
+    background-color: transparent;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.3s ease-in-out;
+}
+
+.menu-button:hover {
+    background-color: #222b17b8;
+}
+
+.menu-button.active {
+    background-color: #222b17b8;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    background-color: #9cc46a;
+    border-radius: 8px;
+}
+
+.store-list {
+    margin-top: 20px;
+    background-color: #526935;
+    border-radius: 8px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.store-item {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #3e4f2b;
+}
+
+.store-item h3 {
+    color: #0c0f08;
+    font-size: 20px;
+    font-family: 'Arial', sans-serif;
+    margin: 0px;
+}
+
+.store-item p {
+    color: #0c0f08;
+    font-size: 16px;
+    font-family: 'Arial', sans-serif;
+    margin: 0px;
+}
+
+thead {
+    border-bottom: 1px solid #0c0f08;
+    margin-bottom: 10px;
+    background-color: #3e4f2b;
+    padding: 10px 80px;
+    flex-shrink: 0;
+}
+
+thead th {
+    font-size: 18px;
+    font-family: 'Arial', sans-serif;
+    padding: 10px;
+}
+
+tbody tr:hover {
+    background-color: #3e4f2b;
+}
+
+tbody td {
+    padding: 10px;
+    border-bottom: 1px solid #0c0f08;
+    color: #0c0f08;
+    font-size: 16px;
+    font-family: 'Arial', sans-serif;
+}
+
+tbody button {
+    padding: 7px 14px;
+    font-size: 14px;
+    border: none;
+    background-color: #0c0f08;
+    color: #9cc46a;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease-in-out;
+    width: 100px;
+}
+
+.store-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.store-table td {
+    padding: 10px;
+    border-bottom: 1px solid #0c0f08;
+    color: #0c0f08;
+    font-size: 16px;
+    font-family: 'Arial', sans-serif;
+}
+
+/* Rating Edit Styles */
+.rating-edit-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.rating-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.rating-value {
+    font-weight: bold;
+    color: #0c0f08;
+    min-width: 30px;
+}
+
+.action-cell {
+    display: flex;
+    justify-content: center;
+}
+
+.action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 150px;
+}
+
+.success-banner {
+    color: #12320e;
+    font-weight: 700;
+    margin: 0;
+}
+
+tbody .save-btn,
+tbody .cancel-btn,
+tbody .rate-btn,
+tbody .edit-btn {
+    padding: 7px 14px;
+    font-size: 14px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease-in-out;
+    font-family: 'Arial', sans-serif;
+    font-weight: bold;
+}
+
+tbody .save-btn {
+    background-color: #0c0f08;
+    color: #9cc46a;
+    min-width: 60px;
+}
+
+tbody .save-btn:hover {
+    background-color: #3e4f2b;
+    color: #0c0f08;
+}
+
+tbody .cancel-btn {
+    background-color: #8b8b8b;
+    color: #ffffff;
+}
+
+tbody .cancel-btn:hover {
+    background-color: #696969;
+}
+
+tbody .rate-btn {
+    background-color: #0c0f08;
+    color: #9cc46a;
+    width: 80px;
+}
+
+tbody .rate-btn:hover {
+    background-color: #2e3328b8;
+}
+
+tbody .edit-btn {
+    background-color: #0c0f08;
+    color: #9cc46a;
+    width: 110px;
+}
+
+tbody .edit-btn:hover {
+    background-color: #2e3328b8;
+}
