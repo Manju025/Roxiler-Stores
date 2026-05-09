@@ -1,20 +1,22 @@
 const { parseId } = require("./validators");
 
-const resolveUserId = (request) => {
-  const fallbackUserId = process.env.DEFAULT_USER_ID || 1;
+const resolveRequestId = (request, bodyKey, queryKey, headerName, fallback) =>
+  parseId(request.body?.[bodyKey]) ||
+  parseId(request.query?.[queryKey]) ||
+  parseId(request.get(headerName)) ||
+  parseId(fallback);
 
-  return (
-    parseId(request.body?.userId) ||
-    parseId(request.query?.userId) ||
-    parseId(request.get("x-user-id")) ||
-    parseId(fallbackUserId)
+const resolveUserId = (request) =>
+  resolveRequestId(
+    request,
+    "userId",
+    "userId",
+    "x-user-id",
+    process.env.DEFAULT_USER_ID || 1
   );
-};
 
 const resolveOwnerId = (request) =>
-  parseId(request.body?.ownerId) ||
-  parseId(request.query?.ownerId) ||
-  parseId(request.get("x-owner-id"));
+  resolveRequestId(request, "ownerId", "ownerId", "x-owner-id");
 
 module.exports = {
   resolveUserId,

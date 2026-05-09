@@ -1,4 +1,64 @@
 const { pool } = require("../config/db");
+const { sanitizeUser } = require("../utils/userHelpers");
+
+const STORE_SUMMARY_FIELDS = `SELECT
+    s.id,
+    s.name,
+    s.email,
+    s.address,
+    s.owner_id AS ownerId,
+    s.created_at AS createdAt,
+    u.name AS ownerName,
+    u.email AS ownerEmail,
+    COALESCE(ROUND(AVG(r.rating), 1), 0) AS overallRating,
+    COALESCE(MAX(CASE WHEN r.user_id = ? THEN r.rating END), 0) AS userRating,
+    COUNT(r.id) AS ratingsCount
+  FROM stores s
+  LEFT JOIN users u ON u.id = s.owner_id
+  LEFT JOIN ratings r ON r.store_id = s.id`;
+
+const STORE_GROUP_BY =
+  "GROUP BY s.id, s.name, s.email, s.address, s.owner_id, s.created_at, u.name, u.email";
+
+const STORE_SORTS = {
+  high: "overallRating DESC, s.name ASC",
+  low: "overallRating ASC, s.name ASC",
+  alpha: "s.name ASC",
+  "alpha-desc": "s.name DESC",
+  newest: "s.created_at DESC",
+};
+
+const OWNER_RATING_SORTS = {
+  latest: "r.created_at DESC",
+  oldest: "r.created_at ASC",
+  highest: "r.rating DESC",
+  lowest: "r.rating ASC",
+  name: "u.name ASC",
+  email: "u.email ASC",
+};
+
+const addLikeFilter = (conditions, values, column, value) => {
+  if (!value) {
+    return;
+  }
+
+  conditions.push(`${column} LIKE ?`);
+  values.push(`%${value}%`);
+};
+
+const addExactFilter = (conditions, values, column, value) => {
+  if (value == null || value === "") {
+    return;
+  }
+
+  conditions.push(`${column} = ?`);
+  values.push(value);
+};
+
+const buildWhereClause = (conditions) =>
+  conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
+const mapUsersWithoutPassword = (rows) => rows.map(mapUser).map(sanitizeUser);
 
 const mapUser = (row) => {
   if (!row) {
@@ -125,45 +185,14 @@ const fetchStoresForUser = async (userId, filters = {}) => {
   const conditions = [];
   const values = [userId || null];
 
-  if (filters.name) {
-    conditions.push("s.name LIKE ?");
-    values.push(`%${filters.name}%`);
-  }
-
-  if (filters.address) {
-    conditions.push("COALESCE(s.address, '') LIKE ?");
-    values.push(`%${filters.address}%`);
-  }
-
-  const whereClause =
-    conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
-
-  const sortMap = {
-    high: "overallRating DESC, s.name ASC",
-    low: "overallRating ASC, s.name ASC",
-    alpha: "s.name ASC",
-    "alpha-desc": "s.name DESC",
-    newest: "s.created_at DESC",
-  };
-
-  const orderBy = sortMap[filters.sort] || "s.name ASC";
+  addLikeFilter(conditions, values, "s.name", filters.name);
+  addLikeFilter(conditions, values, "COALESCE(s.address, '')", filters.address);
 
   const [rows] = await pool.query(
-    `SELECT
-        s.id,
-        s.name,
-        s.email,
-        s.address,
-        s.owner_id AS ownerId,
-        s.created_at AS createdAt,
-        COALESCE(ROUND(AVG(r.rating), 1), 0) AS overallRating,
-        COALESCE(MAX(CASE WHEN r.user_id = ? THEN r.rating END), 0) AS userRating,
-        COUNT(r.id) AS ratingsCount
-      FROM stores s
-      LEFT JOIN ratings r ON r.store_id = s.id
-      ${whereClause}
-      GROUP BY s.id, s.name, s.email, s.address, s.owner_id, s.created_at
-      ORDER BY ${orderBy}`,
+    `${STORE_SUMMARY_FIELDS}
+      ${buildWhereClause(conditions)}
+      ${STORE_GROUP_BY}
+      ORDER BY ${STORE_SORTS[filters.sort] || "s.name ASC"}`,
     values
   );
 
@@ -172,20 +201,9 @@ const fetchStoresForUser = async (userId, filters = {}) => {
 
 const fetchStoreSummary = async (storeId, userId) => {
   const [rows] = await pool.query(
-    `SELECT
-        s.id,
-        s.name,
-        s.email,
-        s.address,
-        s.owner_id AS ownerId,
-        s.created_at AS createdAt,
-        COALESCE(ROUND(AVG(r.rating), 1), 0) AS overallRating,
-        COALESCE(MAX(CASE WHEN r.user_id = ? THEN r.rating END), 0) AS userRating,
-        COUNT(r.id) AS ratingsCount
-      FROM stores s
-      LEFT JOIN ratings r ON r.store_id = s.id
+    `${STORE_SUMMARY_FIELDS}
       WHERE s.id = ?
-      GROUP BY s.id, s.name, s.email, s.address, s.owner_id, s.created_at
+      ${STORE_GROUP_BY}
       LIMIT 1`,
     [userId || null, storeId]
   );
@@ -274,7 +292,7 @@ const fetchRecentUsers = async (limit = 5) => {
     [limit]
   );
 
-  return rows.map(mapUser).map(({ password, ...user }) => user);
+  return mapUsersWithoutPassword(rows);
 };
 
 const fetchRecentStores = async (limit = 5) => {
@@ -306,66 +324,30 @@ const fetchUsers = async (filters = {}) => {
   const conditions = [];
   const values = [];
 
-  if (filters.name) {
-    conditions.push("name LIKE ?");
-    values.push(`%${filters.name}%`);
-  }
-
-  if (filters.email) {
-    conditions.push("email LIKE ?");
-    values.push(`%${filters.email}%`);
-  }
-
-  if (filters.address) {
-    conditions.push("COALESCE(address, '') LIKE ?");
-    values.push(`%${filters.address}%`);
-  }
-
-  if (filters.role) {
-    conditions.push("LOWER(role) = ?");
-    values.push(filters.role);
-  }
-
-  const whereClause =
-    conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  addLikeFilter(conditions, values, "name", filters.name);
+  addLikeFilter(conditions, values, "email", filters.email);
+  addLikeFilter(conditions, values, "COALESCE(address, '')", filters.address);
+  addExactFilter(conditions, values, "LOWER(role)", filters.role);
 
   const [rows] = await pool.query(
     `SELECT id, name, email, address, role, created_at AS createdAt
      FROM users
-     ${whereClause}
+     ${buildWhereClause(conditions)}
      ORDER BY created_at DESC`,
     values
   );
 
-  return rows.map(mapUser).map(({ password, ...user }) => user);
+  return mapUsersWithoutPassword(rows);
 };
 
 const fetchAdminStores = async (filters = {}) => {
   const conditions = [];
   const values = [];
 
-  if (filters.name) {
-    conditions.push("s.name LIKE ?");
-    values.push(`%${filters.name}%`);
-  }
-
-  if (filters.email) {
-    conditions.push("s.email LIKE ?");
-    values.push(`%${filters.email}%`);
-  }
-
-  if (filters.address) {
-    conditions.push("COALESCE(s.address, '') LIKE ?");
-    values.push(`%${filters.address}%`);
-  }
-
-  if (filters.ownerId) {
-    conditions.push("s.owner_id = ?");
-    values.push(filters.ownerId);
-  }
-
-  const whereClause =
-    conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  addLikeFilter(conditions, values, "s.name", filters.name);
+  addLikeFilter(conditions, values, "s.email", filters.email);
+  addLikeFilter(conditions, values, "COALESCE(s.address, '')", filters.address);
+  addExactFilter(conditions, values, "s.owner_id", filters.ownerId);
 
   const [rows] = await pool.query(
     `SELECT
@@ -382,7 +364,7 @@ const fetchAdminStores = async (filters = {}) => {
       FROM stores s
       LEFT JOIN users u ON u.id = s.owner_id
       LEFT JOIN ratings r ON r.store_id = s.id
-      ${whereClause}
+      ${buildWhereClause(conditions)}
       GROUP BY s.id, s.name, s.email, s.address, s.owner_id, s.created_at, u.name, u.email
       ORDER BY s.created_at DESC`,
     values
@@ -395,18 +377,8 @@ const fetchAllRatings = async (filters = {}) => {
   const conditions = [];
   const values = [];
 
-  if (filters.storeName) {
-    conditions.push("s.name LIKE ?");
-    values.push(`%${filters.storeName}%`);
-  }
-
-  if (filters.userName) {
-    conditions.push("u.name LIKE ?");
-    values.push(`%${filters.userName}%`);
-  }
-
-  const whereClause =
-    conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  addLikeFilter(conditions, values, "s.name", filters.storeName);
+  addLikeFilter(conditions, values, "u.name", filters.userName);
 
   const [rows] = await pool.query(
     `SELECT
@@ -421,7 +393,7 @@ const fetchAllRatings = async (filters = {}) => {
       FROM ratings r
       INNER JOIN users u ON u.id = r.user_id
       INNER JOIN stores s ON s.id = r.store_id
-      ${whereClause}
+      ${buildWhereClause(conditions)}
       ORDER BY r.created_at DESC`,
     values
   );
@@ -452,26 +424,8 @@ const fetchStoreOwnerRatings = async (ownerId, filters = {}) => {
   const conditions = ["s.owner_id = ?"];
   const values = [ownerId];
 
-  if (filters.name) {
-    conditions.push("u.name LIKE ?");
-    values.push(`%${filters.name}%`);
-  }
-
-  if (filters.email) {
-    conditions.push("u.email LIKE ?");
-    values.push(`%${filters.email}%`);
-  }
-
-  const sortMap = {
-    latest: "r.created_at DESC",
-    oldest: "r.created_at ASC",
-    highest: "r.rating DESC",
-    lowest: "r.rating ASC",
-    name: "u.name ASC",
-    email: "u.email ASC",
-  };
-
-  const orderBy = sortMap[filters.sortBy] || sortMap.latest;
+  addLikeFilter(conditions, values, "u.name", filters.name);
+  addLikeFilter(conditions, values, "u.email", filters.email);
 
   const [rows] = await pool.query(
     `SELECT
@@ -487,7 +441,7 @@ const fetchStoreOwnerRatings = async (ownerId, filters = {}) => {
       INNER JOIN users u ON u.id = r.user_id
       INNER JOIN stores s ON s.id = r.store_id
       WHERE ${conditions.join(" AND ")}
-      ORDER BY ${orderBy}`,
+      ORDER BY ${OWNER_RATING_SORTS[filters.sortBy] || OWNER_RATING_SORTS.latest}`,
     values
   );
 
